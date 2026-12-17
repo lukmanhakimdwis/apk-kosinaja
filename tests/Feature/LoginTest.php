@@ -52,8 +52,8 @@ class LoginTest extends TestCase
         );
 
         // ASSERT: Login berhasil
-        $response->assertRedirect(route('home'));
-        $response->assertSessionHasNoErrors();
+       $response->assertRedirect(route('home'));
+       $response->assertSessionHasNoErrors();
 
         // Pastikan pengguna terautentikasi
         $this->assertAuthenticatedAs($user);
@@ -83,7 +83,7 @@ class LoginTest extends TestCase
         );
 
         // ASSERT: Login berhasil
-        $response->assertRedirect(route('home'));
+        $response->assertRedirect(route('admin.dashboard'));
         $response->assertSessionHasNoErrors();
 
         // Pastikan pengguna terautentikasi

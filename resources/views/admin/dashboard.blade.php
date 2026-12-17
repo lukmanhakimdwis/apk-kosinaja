@@ -28,49 +28,76 @@
     </div>
 
     {{-- KODE UNDANGAN --}}
-    <div
-        class="col-span-2 sm:col-span-1 bg-[#FFF8F0] rounded-2xl p-4 sm:p-6 shadow-sm border border-orange-100 overflow-hidden min-w-0">
-        <div class="flex items-center sm:items-start justify-between gap-3">
+<div class="col-span-2 sm:col-span-1 bg-[#FFF8F0] rounded-2xl
+    p-4 sm:p-6 shadow-sm border border-orange-100
+    overflow-hidden min-w-0">
 
-            {{-- KIRI --}}
-            <div class="min-w-0">
-                <p class="text-xs sm:text-sm text-orange-600">
-                    Kode Undangan
-                </p>
+    <div class="flex flex-col gap-3">
 
-                <h2 id="kodeUndangan"
-                    class="text-lg sm:text-xl font-bold text-orange-800 mt-1 sm:mt-4 tracking-wide break-all">
-                    {{ $kost?->kode_undangan ?? '-' }}
-                </h2>
-            </div>
+        {{-- INFORMASI KODE UNDANGAN --}}
+        <div class="min-w-0">
 
-            {{-- KANAN: tombol berjajar di mobile, bertumpuk di sm+ --}}
-            <div class="flex items-center gap-2 shrink-0 sm:flex-col sm:items-end sm:gap-3">
+            <p class="text-xs sm:text-sm text-orange-600">
+                Kode Undangan
+            </p>
 
-                {{-- COPY --}}
-                <button type="button" onclick="copyKodeUndangan()"
-                    class="bg-[#6C8B6B] hover:bg-[#5B765A] text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
-                    Copy
+            <h2 id="kodeUndangan"
+                class="text-lg sm:text-xl font-bold text-orange-800
+                mt-1 sm:mt-2 tracking-wide whitespace-nowrap overflow-x-auto">
+                {{ $kost?->kode_undangan ?? '-' }}
+            </h2>
+
+        </div>
+
+        {{-- TOMBOL COPY DAN REFRESH --}}
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+
+            {{-- COPY --}}
+            <button type="button"
+                onclick="copyKodeUndangan()"
+                class="bg-[#6C8B6B] hover:bg-[#5B765A]
+                text-white px-4 py-2 rounded-xl
+                text-sm font-semibold transition">
+                Copy
+            </button>
+
+            {{-- REFRESH --}}
+            <form method="POST"
+                action="{{ route('admin.kost.refresh-kode') }}"
+                class="inline">
+
+                @csrf
+
+                <button type="submit"
+                    class="w-10 h-10 sm:w-auto sm:h-auto sm:p-2
+                    flex items-center justify-center rounded-xl
+                    bg-yellow-100 hover:bg-yellow-200
+                    text-yellow-700 transition"
+                    title="Refresh Kode"
+                    aria-label="Refresh kode undangan">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+
+                        <path stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+
+                    </svg>
+
                 </button>
 
-                {{-- REFRESH --}}
-                <form method="POST" action="{{ route('admin.kost.refresh-kode') }}" class="inline">
-                    @csrf
-                    <button type="submit"
-                        class="w-10 h-10 sm:w-auto sm:h-auto sm:p-2 flex items-center justify-center rounded-xl bg-yellow-100 hover:bg-yellow-200 text-yellow-700 transition"
-                        title="Refresh Kode" aria-label="Refresh kode undangan">
+            </form>
 
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                    </button>
-                </form>
-
-            </div>
         </div>
+
     </div>
+
+</div>
 
     {{-- TOTAL KAMAR --}}
     <div class="bg-green-50 rounded-2xl p-4 sm:p-6 shadow-sm border border-green-100 min-w-0">

@@ -114,20 +114,20 @@ class AuthController extends Controller
         }
 
        //redirect by role
-        return match ($user->role)
-        {
-            'super admin' => redirect()->route('home'),
-            'admin kost' => $user->status === 'aktif'
-    ? redirect()->route('home')
-    : redirect()->route('admin.profil.index'),
-            'penghuni kost' => $user->riwayatHunian()
-            ->where('status', 'aktif')
-            ->exists()
-        ? redirect()->route('home')
-        : redirect()->route('home'),
-            default
-                => redirect('/'),
-        };
+        // Redirect berdasarkan role pengguna
+return match ($user->role) {
+    'super admin' => redirect()->route('home'),
+
+    'admin kost' => redirect()->route('admin.dashboard'),
+
+    'penghuni kost' => $user->riwayatHunian()
+        ->where('status', 'aktif')
+        ->exists()
+            ? redirect()->route('penghuni.dashboard')
+            : redirect()->route('home'),
+
+    default => redirect('/'),
+};
     }
 
     //logout

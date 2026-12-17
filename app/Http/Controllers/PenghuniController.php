@@ -43,6 +43,10 @@ class PenghuniController extends Controller
             ->latest()
             ->first();
 
+            if (!$hunianAktif) {
+    return redirect()->route('home');
+}
+
         /*
         |--------------------------------------------------------------------------
         | TAGIHAN

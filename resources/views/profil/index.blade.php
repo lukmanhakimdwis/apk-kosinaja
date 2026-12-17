@@ -101,7 +101,7 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-[12px] text-gray-400">Email</p>
+                            <p class="text-[12px] text-gray-400">Username</p>
                             <h4 class="text-[14px] font-semibold text-[#1B2B1D] mt-0.5 leading-6 break-all">
                                 {{ auth()->user()->username }}
                             </h4>
