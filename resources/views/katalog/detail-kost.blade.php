@@ -1413,7 +1413,7 @@ $embedDefault = 'https://maps.google.com/maps?q=' . urlencode((string) $kost->al
             </svg>
         </button>
 
-        <img id="modalImg" src="" alt="Preview foto" onclick="event.stopPropagation()">
+        <img id="modalImg" alt="Preview foto" onclick="event.stopPropagation()">
 
         <div class="modal-counter" id="modalCounter">1 / 1</div>
         <div class="modal-thumbs" id="modalThumbs"></div>
@@ -1523,7 +1523,7 @@ function tutupFoto() {
     setTimeout(() => {
         modal.classList.remove('active');
         document.body.style.overflow = '';
-        img.src = '';
+        img.removeAttribute('src');
     }, 200);
 }
 

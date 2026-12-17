@@ -1401,7 +1401,7 @@ round(
 
         <div class="flex justify-center">
 
-            <img id="preview-image" src="" alt="Preview Bukti Pembayaran" class="max-h-[70vh]
+            <img id="preview-image" alt="Preview Bukti Pembayaran" class="max-h-[70vh]
                        max-w-full
                        rounded-2xl
                        object-contain">
@@ -1558,7 +1558,7 @@ buktiBayar.addEventListener(
 
         previewButton.classList.add('hidden');
 
-        previewImage.src = '';
+        previewImage.removeAttribute('src');
 
         selectedImage = null;
 

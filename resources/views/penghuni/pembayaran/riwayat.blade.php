@@ -868,7 +868,7 @@ $totalNominal = $items->sum('nominal_pembayaran');
                max-h-[90vh]" onclick="event.stopPropagation()">
 
         {{-- GAMBAR --}}
-        <img id="modalImage" src="" alt="Bukti Pembayaran" class="max-w-full
+        <img id="modalImage" alt="Bukti Pembayaran" class="max-w-full
                    max-h-[85vh]
                    object-contain
                    rounded-2xl
@@ -958,7 +958,7 @@ function closeImageModal(event) {
     modal.classList.remove('flex');
 
 
-    image.src = '';
+    image.removeAttribute('src');
 
 
     document.body.classList.remove(

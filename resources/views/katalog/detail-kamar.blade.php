@@ -1283,7 +1283,7 @@ $fasIcons = [
         <div class="modal-counter" id="modalCounter">1 / {{ count($galeriUrls) }}</div>
         @endif
 
-        <img id="modalImg" src="" alt="Foto" onclick="event.stopPropagation()">
+        <img id="modalImg" alt="Foto" onclick="event.stopPropagation()">
     </div>
 
 </div>

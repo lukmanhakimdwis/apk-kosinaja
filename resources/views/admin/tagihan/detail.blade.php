@@ -614,7 +614,7 @@
     <div class="relative inline-block max-w-5xl max-h-[90vh]" onclick="event.stopPropagation()">
 
         {{-- GAMBAR --}}
-        <img id="modalImage" src="" alt="Bukti Pembayaran" class="max-w-full max-h-[85vh]
+        <img id="modalImage" alt="Bukti Pembayaran" class="max-w-full max-h-[85vh]
                    object-contain rounded-2xl
                    shadow-2xl bg-white">
 
@@ -670,7 +670,7 @@ function closeImageModal(event = null) {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
 
-    image.src = '';
+    image.removeAttribute('src');
 
     document.body.classList.remove('overflow-hidden');
 }

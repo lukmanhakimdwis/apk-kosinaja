@@ -781,7 +781,7 @@ $fotoKost = array_values(array_filter($fotoKost));
                max-w-6xl
                max-h-[90vh]" onclick="event.stopPropagation()">
 
-        <img id="fotoKostPreview" src="" alt="Preview Foto Kost" class="max-w-full
+        <img id="fotoKostPreview" alt="Preview Foto Kost" class="max-w-full
                    max-h-[85vh]
                    object-contain
                    rounded-2xl
@@ -1021,7 +1021,7 @@ function closeFotoKost() {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
 
-    image.src = '';
+    image.removeAttribute('src');
 
     document.body.classList.remove('overflow-hidden');
 

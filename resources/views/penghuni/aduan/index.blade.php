@@ -588,7 +588,7 @@
                max-w-5xl
                max-h-[90vh]" onclick="event.stopPropagation()">
 
-        <img id="fotoAduanPreview" src="" alt="Foto Aduan" class="max-w-full
+        <img id="fotoAduanPreview" alt="Foto Aduan" class="max-w-full
                    max-h-[85vh]
                    object-contain
                    rounded-2xl
@@ -651,7 +651,7 @@ function closeFotoAduan() {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
 
-    image.src = '';
+    image.removeAttribute('src');
 
     document.body.classList.remove('overflow-hidden');
 }
