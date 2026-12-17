@@ -18,7 +18,7 @@ class KamarKost extends Model
         'foto_kamar',
     ];
 
-    protected $casts = [
+    protected $casts = [ //
         'foto_kamar' => 'array',
     ];
 
@@ -41,7 +41,7 @@ class KamarKost extends Model
     |--------------------------------------------------------------------------
     */
     public function fasilitas()
-    {
+    { //
         return $this->belongsToMany(
             Fasilitas::class,
             'fasilitas_kamars',

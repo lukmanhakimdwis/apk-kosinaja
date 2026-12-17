@@ -416,27 +416,21 @@
                 </div>
 
 
-                {{-- ========================================================= --}}
-                {{-- RECAPTCHA --}}
-                {{-- ========================================================= --}}
-                <div class="mb-6">
+               
+{{-- RECAPTCHA --}}
+<div class="mb-6">
+    <div class="scale-[0.92] lg:scale-100 origin-left">
+        {!! NoCaptcha::renderJs() !!}
+        {!! NoCaptcha::display() !!}
+    </div>
 
-                    <div class="scale-[0.92] lg:scale-100 origin-left">
+    @if ($errors->has('g-recaptcha-response'))
+        <p class="text-red-500 text-sm mt-2">
+            {{ $errors->first('g-recaptcha-response') }}
+        </p>
+    @endif
+</div>
 
-                        <div class="g-recaptcha" data-sitekey="{{ env('NOCAPTCHA_SITEKEY') }}">
-                        </div>
-
-                    </div>
-
-                    @if ($errors->has('g-recaptcha-response'))
-
-                    <p class="text-red-500 text-sm mt-2">
-                        {{ $errors->first('g-recaptcha-response') }}
-                    </p>
-
-                    @endif
-
-                </div>
 
 
                 {{-- ========================================================= --}}

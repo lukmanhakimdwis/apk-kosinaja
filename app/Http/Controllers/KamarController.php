@@ -215,7 +215,7 @@ class KamarController extends Controller
                 );
         }
 
-        return redirect()
+        return redirect() //
             ->route('admin.kamar.index')
             ->with(
                 'success',

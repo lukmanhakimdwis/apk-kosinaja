@@ -90,36 +90,36 @@ class KelolaKamarTest extends TestCase //menampung pengujian data kamar
         $response = $this->actingAs($data['admin'])
             ->post( 
                 route('admin.kamar.store'),
-                $this->dataKamar($data['fasilitas']) //menyiapkan data yg akan dikirim 
+                $this->dataKamar($data['fasilitas']) 
             );
 
-        $response->assertRedirect(route('admin.kamar.index')); //penambahan kamar berhasil  
-        $response->assertSessionHas( //pesan berhasil
+        $response->assertRedirect(route('admin.kamar.index')); 
+        $response->assertSessionHas( 
             'success',
             'Kamar berhasil ditambahkan.'
         ); 
 
-        $this->assertDatabaseHas('kamar_kosts', [ 
-            'id_kost' => $data['kost']->id, //ambil id otomatis dari data kost yg dibuat diawal
+        $this->assertDatabaseHas('kamar_kosts', [ //apa sdh terhubung
+            'id_kost' => $data['kost']->id, 
             'nama_kamar' => 'Kamar Jelita',
             'nomor_kamar' => '01',
             'ukuran_kamar' => '3x3 meter',
         ]);
 
-        $kamar = KamarKost::where( //mengambil data kamar yg sdh tersimpan (memastikan terhubung)
+        $kamar = KamarKost::where( 
             'id_kost',
             $data['kost']->id
-        )->firstOrFail(); // mencari data pertama yg ditemukan kemudian disimpan dlm var kamar
+        )->firstOrFail();  
 
-        $this->assertNotEmpty($kamar->foto_kamar); //memeriksa apakah foto kamar tidak kosogn
+        $this->assertNotEmpty($kamar->foto_kamar); 
 
         $this->assertTrue(
             Storage::disk('public')->exists($kamar->foto_kamar[0]) //apakah foto benar" tersimpan di storage
         );
 
-        $this->assertEqualsCanonicalizing( //memeriksah apakah fasilitas sdh terhubung
-            $data['fasilitas']->pluck('id_fasilitas')->toArray(),
-            $kamar->fasilitas()->pluck('fasilitas.id_fasilitas')->toArray() //mengambol id yg sdh terhubung di kamar dengan relasi model
+        $this->assertEqualsCanonicalizing( //terhuhubung dgn kamar
+            $data['fasilitas']->pluck('id_fasilitas')->toArray(), 
+            $kamar->fasilitas()->pluck('fasilitas.id_fasilitas')->toArray() // ambil dari relasi model kamar kost
         );
     }
 

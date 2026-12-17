@@ -191,72 +191,71 @@ return match ($user->role) {
     public function showRegisterPenghuni()
     { return view('auth.register-penghuni');}
 
-   //register penghuni
-    public function registerPenghuni(Request $request)
-    {
-        $data = $request->validate(
-            [
-
-                'nama' =>'required|string|max:100',
-                'nik' => ['required', 'digits:16', 'regex:/^[0-9]+$/', 'unique:users,nik' ],
-                'username' => [ 'required', 'string','min:3','max:30', 'regex:/^[a-zA-Z0-9._]+$/', 'unique:users,username' ],
-                'no_hp' => ['required', 'digits_between:10,13' ],
-                'password' => [ 'required', 'confirmed','min:8','regex:/[A-Z]/', 'regex:/[a-z]/','regex:/[0-9]/', 'not_regex:/[^a-zA-Z0-9]/', ],
+   // Register penghuni
+public function registerPenghuni(Request $request)
+{
+    $data = $request->validate(
+        [
+            'nama' => 'required|string|max:100',
+            'nik' => ['required', 'digits:16', 'regex:/^[0-9]+$/', 'unique:users,nik'],
+            'username' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[a-zA-Z0-9._]+$/', 'unique:users,username'],
+            'no_hp' => ['required', 'digits_between:10,13'],
+            'password' => [
+                'required',
+                'confirmed',
+                'min:8',
+                'regex:/[A-Z]/',
+                'regex:/[a-z]/',
+                'regex:/[0-9]/',
+                'not_regex:/[^a-zA-Z0-9]/',
             ],
+            'g-recaptcha-response' => ['required', 'captcha'],
+        ],
+        [
+            'nama.required' => 'Nama wajib diisi.',
+            'nama.max' => 'Nama maksimal 100 karakter.',
 
-            [
+            'nik.required' => 'NIK wajib diisi.',
+            'nik.digits' => 'NIK harus 16 digit.',
+            'nik.regex' => 'NIK hanya boleh angka.',
+            'nik.unique' => 'NIK sudah digunakan.',
 
-                //error message nama
-                'nama.required' =>'Nama wajib diisi.',
-                'nama.max' => 'Nama maksimal 100 karakter.',
+            'username.required' => 'Username wajib diisi.',
+            'username.min' => 'Username minimal 3 karakter.',
+            'username.max' => 'Username maksimal 30 karakter.',
+            'username.regex' => 'Username hanya boleh huruf, angka, titik, dan underscore.',
+            'username.unique' => 'Username sudah digunakan.',
 
-                //nik
-                'nik.required' =>'NIK wajib diisi.',
-                'nik.digits' => 'NIK harus 16 digit.',
-                'nik.regex' => 'NIK hanya boleh angka.',
-                'nik.unique' => 'NIK sudah digunakan.',
+            'no_hp.required' => 'Nomor HP wajib diisi.',
+            'no_hp.digits_between' => 'Nomor HP harus 10 sampai 13 digit.',
 
-                //useername
-                'username.required' =>'Username wajib diisi.',
-                'username.min' => 'Username minimal 3 karakter.',
-                'username.max' =>'Username maksimal 30 karakter.',
-                'username.regex' =>'Username hanya boleh huruf, angka, titik, dan underscore.',
-                'username.unique' =>'Username sudah digunakan.',
+            'password.required' => 'Password wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.regex' => 'Password harus mengandung huruf besar, huruf kecil, dan angka.',
+            'password.not_regex' => 'Password hanya boleh mengandung huruf besar, huruf kecil, dan angka.',
 
-                //no hp
-                'no_hp.required' => 'Nomor HP wajib diisi.',
-                'no_hp.digits_between' =>'Nomor HP harus 10 sampai 13 digit.',
+            'g-recaptcha-response.required' => 'Silakan centang CAPTCHA terlebih dahulu.',
+            'g-recaptcha-response.captcha' => 'Verifikasi CAPTCHA gagal. Silakan coba lagi.',
+        ]
+    );
 
-                //password
-                'password.required' =>'Password wajib diisi.',
-                'password.confirmed' => 'Konfirmasi password tidak cocok.',
-                'password.min' =>'Password minimal 8 karakter.',
-                'password.regex' => 'Password harus mengandung huruf besar, huruf kecil, dan angka.',
-                'password.not_regex' => 'Password hanya boleh mengandung huruf besar, huruf kecil, dan angka.',
-            ]
+    // Create user
+    User::create([
+        'nama' => $data['nama'],
+        'nik' => $data['nik'],
+        'username' => $data['username'],
+        'no_hp' => $data['no_hp'],
+        'password' => bcrypt($data['password']),
+        'role' => 'penghuni kost',
+        'status' => 'aktif',
+        'must_change_password' => false,
+    ]);
 
-        );
-
-       //create user
-
-        \App\Models\User::create([
-            'nama' => $data['nama'],
-            'nik' => $data['nik'],
-            'username' => $data['username'],
-            'no_hp' => $data['no_hp'],
-            'password' => bcrypt( $data['password']),
-            'role' => 'penghuni kost', 'status' => 'aktif',
-            'must_change_password' => false,
-        ]);
-
-        //redirect
-
-        return redirect()
-            ->route('login')
-            ->with(
-                'success', 'Registrasi berhasil. Silakan login.'
-            );
-    }
+    return redirect()
+        ->route('login')
+        ->with('success', 'Registrasi berhasil. Silakan login.');
+}
 
     //show register admin
     public function showRegisterAdmin()
@@ -264,133 +263,130 @@ return match ($user->role) {
         return view('auth.register-admin-kost');
     }
 
-    //register admin
-    public function registerAdmin(Request $request)
-    {
-        $data = $request->validate(
-            [
-                // Data akun admin
-                'nama' => 'required|string|max:100',
-                'nik' => [
-                    'required',
-                    'digits:16',
-                    'regex:/^[0-9]+$/',
-                    'unique:users,nik',
-                ],
-                'username' => [
-                    'required',
-                    'string',
-                    'min:3',
-                    'max:30',
-                    'regex:/^[a-zA-Z0-9._]+$/',
-                    'unique:users,username',
-                ],
-                'no_hp' => [
-                    'required',
-                    'digits_between:10,13',
-                ],
-                'password' => [
-                    'required',
-                    'confirmed',
-                    'min:8',
-                    'regex:/[A-Z]/',
-                    'regex:/[a-z]/',
-                    'regex:/[0-9]/',
-                     'not_regex:/[^a-zA-Z0-9]/',
-                ],
-
-                // Data minimum kos saat registrasi
-                'nama_kost' => 'required|string|max:100',
-                'alamat' => 'required|string|max:300',
+    
+// Register admin
+public function registerAdmin(Request $request)
+{
+    $data = $request->validate(
+        [
+            // Data akun admin
+            'nama' => 'required|string|max:100',
+            'nik' => [
+                'required',
+                'digits:16',
+                'regex:/^[0-9]+$/',
+                'unique:users,nik',
             ],
-            [
-                'nama.required' => 'Nama wajib diisi.',
-                'nama.max' => 'Nama maksimal 100 karakter.',
+            'username' => [
+                'required',
+                'string',
+                'min:3',
+                'max:30',
+                'regex:/^[a-zA-Z0-9._]+$/',
+                'unique:users,username',
+            ],
+            'no_hp' => [
+                'required',
+                'digits_between:10,13',
+            ],
+            'password' => [
+                'required',
+                'confirmed',
+                'min:8',
+                'regex:/[A-Z]/',
+                'regex:/[a-z]/',
+                'regex:/[0-9]/',
+                'not_regex:/[^a-zA-Z0-9]/',
+            ],
 
-                'nik.required' => 'NIK wajib diisi.',
-                'nik.digits' => 'NIK harus 16 digit.',
-                'nik.regex' => 'NIK hanya boleh angka.',
-                'nik.unique' => 'NIK sudah digunakan.',
+            // Data minimum kos
+            'nama_kost' => 'required|string|max:100',
+            'alamat' => 'required|string|max:300',
 
-                'username.required' => 'Username wajib diisi.',
-                'username.min' => 'Username minimal 3 karakter.',
-                'username.max' => 'Username maksimal 30 karakter.',
-                'username.regex' => 'Username hanya boleh huruf, angka, titik, dan underscore.',
-                'username.unique' => 'Username sudah digunakan.',
+            // Validasi CAPTCHA
+            'g-recaptcha-response' => ['required', 'captcha'],
+        ],
+        [
+            'nama.required' => 'Nama wajib diisi.',
+            'nama.max' => 'Nama maksimal 100 karakter.',
 
-                'no_hp.required' => 'Nomor HP wajib diisi.',
-                'no_hp.digits_between' => 'Nomor HP harus 10 sampai 13 digit.',
+            'nik.required' => 'NIK wajib diisi.',
+            'nik.digits' => 'NIK harus 16 digit.',
+            'nik.regex' => 'NIK hanya boleh angka.',
+            'nik.unique' => 'NIK sudah digunakan.',
 
-                'password.required' => 'Password wajib diisi.',
-                'password.confirmed' => 'Konfirmasi password tidak cocok.',
-                'password.min' => 'Password minimal 8 karakter.',
-                'password.regex' => 'Password harus mengandung huruf besar, huruf kecil, dan angka.',
-                'password.not_regex' => 'Password hanya boleh mengandung huruf besar, huruf kecil, dan angka.',
+            'username.required' => 'Username wajib diisi.',
+            'username.min' => 'Username minimal 3 karakter.',
+            'username.max' => 'Username maksimal 30 karakter.',
+            'username.regex' => 'Username hanya boleh huruf, angka, titik, dan underscore.',
+            'username.unique' => 'Username sudah digunakan.',
 
-                'nama_kost.required' => 'Nama kos wajib diisi.',
-                'nama_kost.max' => 'Nama kos maksimal 100 karakter.', 
-                'alamat.required' => 'Alamat kos wajib diisi.',
-                'alamat.max' => 'Alamat kos terlalu panjang.',
-            ]
-        );
+            'no_hp.required' => 'Nomor HP wajib diisi.',
+            'no_hp.digits_between' => 'Nomor HP harus 10 sampai 13 digit.',
 
-        /*
-        |--------------------------------------------------------------------------
-        | REGISTRASI DALAM SATU TRANSAKSI
-        |--------------------------------------------------------------------------
-        |
-        | Pada tahap registrasi hanya dibuat identitas admin dan data minimum kos.
-        | Foto, deskripsi, lokasi, fasilitas, dan data detail lainnya diisi oleh
-        | Admin Kos setelah akun disetujui Super Admin.
-        |
-        */
+            'password.required' => 'Password wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.regex' => 'Password harus mengandung huruf besar, huruf kecil, dan angka.',
+            'password.not_regex' => 'Password hanya boleh mengandung huruf besar, huruf kecil, dan angka.',
 
-        $user = DB::transaction(function () use ($data) {
-            $user = User::create([
-                'nama' => $data['nama'],
-                'nik' => $data['nik'],
-                'username' => $data['username'],
-                'no_hp' => $data['no_hp'],
-                'password' => Hash::make($data['password']),
-                'role' => 'admin kost',
-                'status' => 'pending',
-                'must_change_password' => false,
-            ]);
+            'nama_kost.required' => 'Nama kos wajib diisi.',
+            'nama_kost.max' => 'Nama kos maksimal 100 karakter.',
+            'alamat.required' => 'Alamat kos wajib diisi.',
+            'alamat.max' => 'Alamat kos terlalu panjang.',
 
-            Kost::create([
-                'id_user' => $user->id,
-                'nama_kost' => $data['nama_kost'],
-                'alamat' => $data['alamat'],
-
-                // Data berikut sengaja belum diisi saat registrasi.
-                'deskripsi' => null,
-                'foto_kost' => null,
-                'lokasi' => null,
-            ]);
-            return $user;
-        });
-
-        $superAdmin = User::where(
-    'role',
-    'super admin'
-)->first();
-
-
-if ($superAdmin) {
-
-    $superAdmin->notify(
-        new AdminKostBaru($user)
+            'g-recaptcha-response.required' => 'Silakan centang CAPTCHA terlebih dahulu.',
+            'g-recaptcha-response.captcha' => 'Verifikasi CAPTCHA gagal. Silakan coba lagi.',
+        ]
     );
 
+    /*
+    |--------------------------------------------------------------------------
+    | REGISTRASI DALAM SATU TRANSAKSI
+    |--------------------------------------------------------------------------
+    */
+
+    $user = DB::transaction(function () use ($data) {
+        $user = User::create([
+            'nama' => $data['nama'],
+            'nik' => $data['nik'],
+            'username' => $data['username'],
+            'no_hp' => $data['no_hp'],
+            'password' => Hash::make($data['password']),
+            'role' => 'admin kost',
+            'status' => 'pending',
+            'must_change_password' => false,
+        ]);
+
+        Kost::create([
+            'id_user' => $user->id,
+            'nama_kost' => $data['nama_kost'],
+            'alamat' => $data['alamat'],
+            'deskripsi' => null,
+            'foto_kost' => null,
+            'lokasi' => null,
+        ]);
+
+        return $user;
+    });
+
+    // Kirim notifikasi kepada Super Admin
+    $superAdmin = User::where('role', 'super admin')->first();
+
+    if ($superAdmin) {
+        $superAdmin->notify(
+            new AdminKostBaru($user)
+        );
+    }
+
+    return redirect()
+        ->route('login')
+        ->with(
+            'success',
+            'Registrasi Admin Kos berhasil. Silakan tunggu persetujuan Super Admin.'
+        );
 }
 
-        return redirect()
-            ->route('login')
-            ->with(
-                'success',
-                'Registrasi Admin Kos berhasil. Silakan tunggu persetujuan Super Admin.'
-            );
-    }
     /*
     |--------------------------------------------------------------------------
     | LOGIN THROTTLE KEY
