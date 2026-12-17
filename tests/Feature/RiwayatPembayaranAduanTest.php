@@ -258,4 +258,94 @@ class RiwayatPembayaranAduanTest extends TestCase
             AduanBaru::class
         );
     }
+
+    private function buatHunianAduan(): array
+    {
+        $penghuni = $this->buatPenghuni();
+        $admin = User::create([
+            'username' => 'admin_aduan_' . uniqid(),
+            'nik' => (string) random_int(1000000000000000, 9999999999999999),
+            'nama' => 'Admin Aduan', 'password' => bcrypt('Password123'),
+            'no_hp' => '081234567892', 'role' => 'admin kost',
+            'status' => 'aktif', 'must_change_password' => false,
+        ]);
+        $kost = Kost::create(['nama_kost' => 'Kos Aduan', 'alamat' => 'Jalan Uji', 'id_user' => $admin->id]);
+        RiwayatHunian::create(['id_user' => $penghuni->id, 'id_kost' => $kost->id,
+            'id_kamar' => null, 'tanggal_masuk' => now()->toDateString(), 'status' => 'aktif']);
+        return [$penghuni, $admin, $kost];
+    }
+
+    /** TC-177: Boundary Value Analysis untuk panjang isi aduan. */
+    public function test_tc_177_validasi_batas_karakter_isi_aduan(): void
+    {
+        [$penghuni, $admin, $kost] = $this->buatHunianAduan();
+        Notification::fake();
+        $this->actingAs($penghuni);
+        $jumlah = 0;
+
+        foreach ([9, 10, 11, 1999, 2000, 2001] as $panjang) {
+            $isi = str_repeat('a', $panjang);
+            $response = $this->from(route('penghuni.aduan.create'))
+                ->post(route('penghuni.aduan.store'), ['isi_aduan' => $isi]);
+
+            if ($panjang < 10 || $panjang > 2000) {
+                $response->assertRedirect(route('penghuni.aduan.create'))
+                    ->assertSessionHasErrors(['isi_aduan' => $panjang < 10
+                        ? 'Isi aduan minimal 10 karakter.'
+                        : 'Isi aduan maksimal 2000 karakter.']);
+                $this->assertDatabaseMissing('aduan', ['id_user' => $penghuni->id, 'isi_aduan' => $isi]);
+            } else {
+                $response->assertRedirect(route('penghuni.aduan.index'))
+                    ->assertSessionHasNoErrors();
+                $this->assertDatabaseHas('aduan', [
+                    'id_user' => $penghuni->id, 'kost_id' => $kost->id,
+                    'isi_aduan' => $isi, 'status' => 'baru',
+                ]);
+                $jumlah++;
+            }
+            $this->assertDatabaseCount('aduan', $jumlah);
+            $this->assertCount($jumlah, Notification::sent($admin, AduanBaru::class));
+            $this->app['session.store']->forget('errors');
+        }
+    }
+
+    public function test_tc_178_isi_aduan_kosong_ditolak(): void
+    {
+        [$penghuni] = $this->buatHunianAduan();
+        Notification::fake();
+        $this->actingAs($penghuni)->from(route('penghuni.aduan.create'))
+            ->post(route('penghuni.aduan.store'), ['isi_aduan' => ''])
+            ->assertRedirect(route('penghuni.aduan.create'))
+            ->assertSessionHasErrors('isi_aduan');
+        $this->assertDatabaseCount('aduan', 0);
+        Notification::assertNothingSent();
+    }
+
+    public function test_tc_179_format_foto_aduan_tidak_valid_ditolak(): void
+    {
+        [$penghuni] = $this->buatHunianAduan();
+        Storage::fake('public');
+        Notification::fake();
+        foreach ([UploadedFile::fake()->image('foto.gif'), UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf')] as $file) {
+            $this->actingAs($penghuni)->from(route('penghuni.aduan.create'))
+                ->post(route('penghuni.aduan.store'), ['isi_aduan' => 'Lampu kamar perlu diperbaiki.', 'foto_aduan' => $file])
+                ->assertSessionHasErrors('foto_aduan');
+            $this->assertDatabaseCount('aduan', 0);
+        }
+        $this->assertSame([], Storage::disk('public')->allFiles());
+        Notification::assertNothingSent();
+    }
+
+    public function test_tc_182_aduan_penghuni_muncul_di_halaman_admin(): void
+    {
+        [$penghuni, $admin, $kost] = $this->buatHunianAduan();
+        Notification::fake();
+        $isi = 'Lampu kamar perlu diperbaiki.';
+        $this->actingAs($penghuni)->post(route('penghuni.aduan.store'), ['isi_aduan' => $isi])
+            ->assertRedirect(route('penghuni.aduan.index'))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('aduan', ['id_user' => $penghuni->id, 'kost_id' => $kost->id, 'isi_aduan' => $isi]);
+        $this->actingAs($admin)->get(route('admin.aduan.index'))->assertOk()
+            ->assertViewHas('aduan', fn ($items) => $items->contains(fn ($item) => $item->isi_aduan === $isi && (int) $item->id_user === (int) $penghuni->id))
+            ->assertSee($penghuni->nama);
+    }
 }
