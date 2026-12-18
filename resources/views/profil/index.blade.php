@@ -204,14 +204,6 @@
                      STATE 1 : BELUM PUNYA KOS (empty state)
                      Condition: user tidak punya undangan sama sekali
                      ============================================ --}}
-                @php
-
-                $riwayat = auth()->user()
-                ->riwayatHunian()
-                ->latest()
-                ->first();
-
-                @endphp
 
                 @if(!$riwayat)
 
@@ -276,10 +268,10 @@
 
                     <div class="flex items-center justify-between py-4
                                 border-b border-[#F0F4F0]">
-                        <span class="text-[14px] text-gray-500">Kode Unik</span>
-                        <span class="text-[14px] font-semibold text-[#1B2B1D]">
-                            {{ $undangan->kode_undangan }}
-                        </span>
+                        <span class="text-[14px] text-gray-500">Nama Kost</span>
+<span class="text-[14px] font-semibold text-[#1B2B1D]">
+    {{ $undangan->kost?->nama_kost ?? 'Tidak tersedia' }}
+</span>
                     </div>
 
                     <div class="flex items-center justify-between py-4
@@ -453,11 +445,27 @@
 
                     <div class="flex items-center justify-between py-4
                                 border-b border-[#F0F4F0]">
-                        <span class="text-[14px] text-gray-500">Kode Unik</span>
-                        <span class="text-[14px] font-semibold text-[#1B2B1D]">
-                            {{ $undangan->kode_undangan }}
-                        </span>
+                        <span class="text-[14px] text-gray-500">
+    Nama Kost
+</span>
+
+<span class="text-[14px] font-semibold text-[#1B2B1D]">
+    {{ $undangan->kost?->nama_kost ?? 'Tidak tersedia' }}
+</span>
                     </div>
+
+                    <div class="flex items-center justify-between py-4
+            border-b border-[#F0F4F0]">
+
+    <span class="text-[14px] text-gray-500">
+        Nomor Kamar
+    </span>
+
+    <span class="text-[14px] font-semibold text-[#1B2B1D]">
+        {{ $undangan->kamar?->nomor_kamar ?? '-' }}
+    </span>
+
+</div>
 
                     <div class="flex items-center justify-between py-4
                                 border-b border-[#F0F4F0]">

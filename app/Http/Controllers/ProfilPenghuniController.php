@@ -23,7 +23,10 @@ class ProfilPenghuniController extends Controller
     {
         $user = Auth::user();
 
-        $riwayat = RiwayatHunian::with('kamar.kost')
+$riwayat = RiwayatHunian::with([
+    'kost',
+    'kamar.kost'
+])
             ->where('id_user', $user->id)
             ->latest()
             ->first();
