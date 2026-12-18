@@ -131,12 +131,15 @@ class Tagihan extends Model
     */
 
     public function getSisaTagihanAttribute(): float
-    {
-        return max(
-            0,
-            $this->total_tagihan - $this->total_dibayar
-        );
-    }
+{
+    return max(
+        0.0,
+        round(
+            $this->total_tagihan - $this->total_dibayar,
+            2
+        )
+    );
+}
 
     /*
     |--------------------------------------------------------------------------

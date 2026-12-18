@@ -1068,8 +1068,7 @@ round(
                     </label>
 
 
-                    <select name="id_tagihan" required class="w-full
-                               bg-gray-50
+<select name="id_tagihan" id="pilihTagihan" required                               bg-gray-50
                                border border-gray-200
                                rounded-2xl
                                px-4 py-3.5
@@ -1117,8 +1116,8 @@ round(
                         )
                         )
 
-                        <option value="{{ $t->id_tagihan }}">
-
+<option value="{{ $t->id_tagihan }}"
+    data-sisa="{{ number_format($t->sisa_tagihan, 2, '.', '') }}">
                             {{ $t->tanggal_mulai->format('d M Y') }}
 
                             -
@@ -1174,8 +1173,8 @@ round(
                         </span>
 
 
-                        <input type="number" name="nominal_pembayaran" required min="1000" class="w-full
-                                   bg-gray-50
+<input type="number" name="nominal_pembayaran"
+    id="nominalPembayaran" required min="1000" step="0.01"                                   bg-gray-50
                                    border border-gray-200
                                    rounded-2xl
                                    pl-12 pr-4
@@ -1419,6 +1418,33 @@ round(
 {{-- ========================================================= --}}
 
 <script>
+const pilihTagihan = document.getElementById('pilihTagihan');
+const nominalPembayaran = document.getElementById('nominalPembayaran');
+
+function aturBatasNominal() {
+    const opsi = pilihTagihan.options[pilihTagihan.selectedIndex];
+    const sisa = Number(opsi.dataset.sisa || 0);
+
+    if (sisa > 0) {
+        nominalPembayaran.min = Math.min(1000, sisa);
+        nominalPembayaran.max = sisa;
+
+        if (sisa < 1000) {
+            nominalPembayaran.value = sisa;
+        } else {
+            nominalPembayaran.value = '';
+        }
+    } else {
+        nominalPembayaran.min = 1000;
+        nominalPembayaran.removeAttribute('max');
+        nominalPembayaran.value = '';
+    }
+}
+
+pilihTagihan.addEventListener('change', aturBatasNominal);
+
+aturBatasNominal();
+
 // =========================================================
 // DETAIL TAGIHAN
 // =========================================================

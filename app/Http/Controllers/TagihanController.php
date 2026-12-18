@@ -54,8 +54,7 @@ class TagihanController extends Controller
     
         $data = $r->validate([
     'id_tagihan' => 'required|exists:tagihans,id_tagihan',
-    'nominal_pembayaran' => 'required|numeric|min:1000',
-    'bukti_bayar' => [
+'nominal_pembayaran' => 'required|numeric|min:0.01|decimal:0,2',    'bukti_bayar' => [
         'required',
         'image',
         'mimes:jpg,jpeg,png',
@@ -109,14 +108,35 @@ class TagihanController extends Controller
             );
         }
 
-        if ((float) $data['nominal_pembayaran'] > $tagihan->sisa_tagihan) {
-            return back()
-                ->withInput()
-                ->with(
-                    'error',
-                    'Nominal melebihi sisa tagihan.'
-                );
-        }
+       $nominal = (float) $data['nominal_pembayaran'];
+
+$sisaTagihan = round($tagihan->sisa_tagihan, 2);
+
+// Pembayaran tidak boleh melebihi sisa tagihan.
+if ($nominal > $sisaTagihan) {
+    return back()
+        ->withInput()
+        ->withErrors([
+            'nominal_pembayaran' => 'Nominal melebihi sisa tagihan.'
+        ])
+        ->with(
+            'error',
+            'Nominal melebihi sisa tagihan.'
+        );
+}
+
+// Minimal cicilan Rp1.000, kecuali untuk pelunasan.
+if (
+    $nominal < 1000 &&
+    $nominal !== $sisaTagihan
+) {
+    return back()
+        ->withInput()
+        ->withErrors([
+            'nominal_pembayaran' =>
+                'Minimal cicilan Rp1.000, kecuali untuk melunasi seluruh sisa tagihan.'
+        ]);
+}
 
         $path = $r->file('bukti_bayar')
             ->store('bukti-bayar', 'public');
