@@ -91,5 +91,50 @@ public function update(
                 : 'Harga diperbarui.'
         );
 }
-    public function destroy(Request $r, KamarKost $kamar, HargaKamar $harga){ $this->owned($kamar,$r); abort_if($harga->id_kamar!==$kamar->id_kamar,403); $harga->delete(); return back()->with('success','Harga dihapus.'); }
+public function destroy(
+    Request $r,
+    KamarKost $kamar,
+    HargaKamar $harga
+) {
+    $this->owned($kamar, $r);
+
+    abort_if(
+        $harga->id_kamar !== $kamar->id_kamar,
+        403
+    );
+
+    $berhasilDihapus = DB::transaction(function () use ($harga) {
+        $harga = HargaKamar::query()
+            ->whereKey($harga->getKey())
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        // Periksa apakah harga masih digunakan oleh tagihan.
+        $sudahDigunakan = Tagihan::where(
+            'id_harga_kamar',
+            $harga->id_harga_kamar
+        )->exists();
+
+        if ($sudahDigunakan) {
+            return false;
+        }
+
+        $harga->delete();
+
+        return true;
+    });
+
+    if (!$berhasilDihapus) {
+        return redirect()
+            ->route('admin.kamar.harga.index', $kamar)
+            ->withErrors([
+                'harga' => 'Harga kamar tidak dapat dihapus karena masih digunakan oleh tagihan. Silakan nonaktifkan harga tersebut.'
+            ]);
+    }
+
+    return back()->with(
+        'success',
+        'Harga dihapus.'
+    );
+}
 }
