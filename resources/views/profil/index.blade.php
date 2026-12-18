@@ -649,28 +649,26 @@
             Jika belum menerimanya, silakan hubungi pemilik kos.
         </p>
 
-        {{-- INPUT 8 DIGIT --}}
-        <div class="flex gap-2 justify-center mb-2">
-            @for ($i = 0; $i < 8; $i++) <input type="text" maxlength="1" class="kode-unik-input
-           uppercase
-           w-[46px] h-[52px]
-           text-center text-[20px]
-
-           font-semibold text-[#1B2B1D]
-           border-2 border-[#E2E8E2]
-
-           rounded-[12px]
-
-           focus:border-[#6C8B6B]
-           focus:outline-none
-
-           transition-colors duration-200">
-                @endfor
-        </div>
+        {{-- INPUT DIGIT KODE UNDANGAN--}}
+        <div class="mb-2">
+    <input
+        type="text"
+        id="kodeUnikInput"
+        name="kode_undangan"
+        placeholder="Masukkan kode undangan"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        class="w-full px-4 py-4 rounded-xl border-2
+               border-[#E2E8E2] text-center text-lg
+               font-semibold tracking-widest uppercase
+               focus:border-[#6C8B6B] focus:outline-none"
+    >
+</div>
 
         {{-- HINT --}}
         <p class="text-center text-[12px] text-gray-400 mb-4">
-            Masukkan kode unik yang dikirim oleh pemilik kos
+            Masukkan kode undangan yang terdiri dari 8 atau 10 karakter.
         </p>
 
         {{-- PESAN ERROR --}}
@@ -730,335 +728,159 @@ function switchTab(tab) {
      ========================================================= --}}
 @if(!$riwayat || $riwayat->status === 'nonaktif')
 <script>
-const kodeUnikInputs = document.querySelectorAll('.kode-unik-input');
+const kodeUnikInput = document.getElementById('kodeUnikInput');
 const kodeUnikBtn = document.getElementById('btnKirimKode');
 const kodeUnikPesanError = document.getElementById('kodeUnikPesanError');
 const kodeUnikPesanSukses = document.getElementById('kodeUnikPesanSukses');
 
-/* ── navigasi antar kotak ── */
-kodeUnikInputs.forEach((el, idx) => {
+let sedangMengirim = false;
 
-    /*
-    |--------------------------------------------------------------------------
-    | INPUT
-    |--------------------------------------------------------------------------
-    */
+function kodeValid(kode) {
+    return /^[A-Z0-9]{8}([A-Z0-9]{2})?$/.test(kode);
+}
 
-    el.addEventListener('input', () => {
-
-        /*
-        |--------------------------------------------------------------------------
-        | HANYA HURUF & ANGKA
-        |--------------------------------------------------------------------------
-        */
-
-        el.value = el.value
-            .replace(/[^a-zA-Z0-9]/g, '')
-            .toUpperCase();
-
-        /*
-        |--------------------------------------------------------------------------
-        | AUTO PINDAH
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            el.value &&
-            idx < kodeUnikInputs.length - 1
-        ) {
-
-            kodeUnikInputs[idx + 1].focus();
-
-        }
-
-        resetPesan();
-
-        checkFilled();
-
-    });
-
-    /*
-    |--------------------------------------------------------------------------
-    | BACKSPACE
-    |--------------------------------------------------------------------------
-    */
-
-    el.addEventListener('keydown', e => {
-
-        if (
-            e.key === 'Backspace' &&
-            !el.value &&
-            idx > 0
-        ) {
-
-            kodeUnikInputs[idx - 1].focus();
-
-        }
-
-    });
-
-    /*
-    |--------------------------------------------------------------------------
-    | PASTE
-    |--------------------------------------------------------------------------
-    */
-
-    el.addEventListener('paste', e => {
-
-        e.preventDefault();
-
-        /*
-        |--------------------------------------------------------------------------
-        | AMBIL TEXT
-        |--------------------------------------------------------------------------
-        */
-
-        const paste = (
-                e.clipboardData ||
-                window.clipboardData
-            )
-            .getData('text')
-
-            /*
-            |--------------------------------------------------------------------------
-            | HANYA HURUF & ANGKA
-            |--------------------------------------------------------------------------
-            */
-
-            .replace(/[^a-zA-Z0-9]/g, '')
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPPERCASE
-            |--------------------------------------------------------------------------
-            */
-
-            .toUpperCase()
-
-            /*
-            |--------------------------------------------------------------------------
-            | MAX 8
-            |--------------------------------------------------------------------------
-            */
-
-            .slice(
-                0,
-                kodeUnikInputs.length
-            );
-
-        /*
-        |--------------------------------------------------------------------------
-        | ISI INPUT
-        |--------------------------------------------------------------------------
-        */
-
-        [...paste].forEach((char, i) => {
-
-            if (kodeUnikInputs[i]) {
-
-                kodeUnikInputs[i].value = char;
-
-            }
-
-        });
-
-        /*
-        |--------------------------------------------------------------------------
-        | FOCUS
-        |--------------------------------------------------------------------------
-        */
-
-        (
-            kodeUnikInputs[paste.length] ??
-            kodeUnikInputs[
-                kodeUnikInputs.length - 1
-            ]
-
-        ).focus();
-
-        resetPesan();
-
-        checkFilled();
-
-    });
-
-});
-
-/* ── helpers ── */
 function checkFilled() {
-    const filled = [...kodeUnikInputs].every(i => i.value.length === 1);
-    kodeUnikBtn.disabled = !filled;
-    if (filled) {
-        kodeUnikBtn.classList.replace('bg-[#D1DDD1]', 'bg-[#6C8B6B]');
-        kodeUnikBtn.classList.replace('cursor-not-allowed', 'cursor-pointer');
-        kodeUnikBtn.classList.add('hover:bg-[#587357]');
-    } else {
-        kodeUnikBtn.classList.replace('bg-[#6C8B6B]', 'bg-[#D1DDD1]');
-        kodeUnikBtn.classList.replace('cursor-pointer', 'cursor-not-allowed');
-        kodeUnikBtn.classList.remove('hover:bg-[#587357]');
-    }
+    const kode = kodeUnikInput.value.trim().toUpperCase();
+
+    const aktif = kodeValid(kode) && !sedangMengirim;
+
+    kodeUnikBtn.disabled = !aktif;
+
+    kodeUnikBtn.classList.toggle('bg-[#6C8B6B]', aktif);
+    kodeUnikBtn.classList.toggle('bg-[#D1DDD1]', !aktif);
+    kodeUnikBtn.classList.toggle('cursor-pointer', aktif);
+    kodeUnikBtn.classList.toggle('cursor-not-allowed', !aktif);
 }
 
 function resetPesan() {
-    kodeUnikPesanError.classList.replace('flex', 'hidden');
-    kodeUnikPesanSukses.classList.replace('flex', 'hidden');
     kodeUnikPesanError.classList.add('hidden');
+    kodeUnikPesanError.classList.remove('flex');
+
     kodeUnikPesanSukses.classList.add('hidden');
-    kodeUnikInputs.forEach(i => {
-        i.classList.remove('border-red-400', 'border-[#4B8A4B]');
-        i.classList.add('border-[#E2E8E2]');
-    });
+    kodeUnikPesanSukses.classList.remove('flex');
+
+    kodeUnikInput.classList.remove(
+        'border-red-400',
+        'border-[#4B8A4B]'
+    );
 }
 
-function bukaModalKodeUnik() {
-    document.getElementById('modalKodeUnik').classList.remove('hidden');
-    document.getElementById('modalKodeUnik').classList.add('flex');
+function tampilkanError(pesan) {
+    document.getElementById('kodeUnikPesanErrorText')
+        .textContent = pesan;
+
+    kodeUnikPesanError.classList.remove('hidden');
+    kodeUnikPesanError.classList.add('flex');
+
+    kodeUnikInput.classList.add('border-red-400');
+}
+
+kodeUnikInput.addEventListener('input', function () {
+    this.value = this.value.toUpperCase();
+
     resetPesan();
-    kodeUnikInputs.forEach(i => {
-        i.value = '';
-        i.disabled = false;
-    });
     checkFilled();
-    kodeUnikInputs[0].focus();
+});
+
+function bukaModalKodeUnik() {
+    if (sedangMengirim) return;
+
+    const modal = document.getElementById('modalKodeUnik');
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    kodeUnikInput.value = '';
+    kodeUnikInput.disabled = false;
+
+    resetPesan();
+    checkFilled();
+
+    kodeUnikInput.focus();
 }
 
 function tutupModalKodeUnik() {
-    document.getElementById('modalKodeUnik').classList.add('hidden');
-    document.getElementById('modalKodeUnik').classList.remove('flex');
+    if (sedangMengirim) return;
+
+    const modal = document.getElementById('modalKodeUnik');
+
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+
+    kodeUnikInput.value = '';
+
     resetPesan();
-    kodeUnikInputs.forEach(i => {
-        i.value = '';
-        i.disabled = false;
-    });
     checkFilled();
 }
 
-/* ── submit ke server ── */
-function submitKodeUnik() {
-    alert('TEST');
-    console.log('MASUK FUNCTION');
-    const kode = [...kodeUnikInputs].map(i => i.value).join('');
+async function submitKodeUnik() {
+    const kode = kodeUnikInput.value.trim().toUpperCase();
 
+    if (sedangMengirim || !kodeValid(kode)) {
+        return;
+    }
+
+    sedangMengirim = true;
+
+    kodeUnikInput.disabled = true;
     kodeUnikBtn.disabled = true;
     kodeUnikBtn.textContent = 'Mengirim...';
 
-    console.log(kode);
-    fetch('/hubungkan-kode', {
+    resetPesan();
 
-            method: 'POST',
+    let berhasil = false;
 
-            headers: {
-
-                'Content-Type': 'application/json',
-
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-
-            },
-
-            body: JSON.stringify({
-
-                kode_undangan: kode
-
-            }),
-
-        })
-
-        .then(res => res.json())
-
-        .then(data => {
-
-            console.log(data);
-
-            /*
-            |--------------------------------------------------------------------------
-            | SUCCESS
-            |--------------------------------------------------------------------------
-            */
-
-            if (data.success) {
-                /*
-                |--------------------------------------------------------------------------
-                | TAMPIL SUCCESS
-                |--------------------------------------------------------------------------
-                */
-
-                kodeUnikPesanError.classList.add('hidden');                kodeUnikPesanSukses.classList.remove('hidden');
-
-                kodeUnikPesanSukses.classList.add('flex');
-
-                /*
-                |--------------------------------------------------------------------------
-                | BORDER HIJAU
-                |--------------------------------------------------------------------------
-                */
-
-                kodeUnikInputs.forEach(i => {
-
-                    i.classList.remove(
-
-                        'border-[#E2E8E2]',
-                        'border-red-400'
-
-                    );
-
-                    i.classList.add('border-[#4B8A4B]');
-
-                    i.disabled = true;
-
-                });
-
-                /*
-                |--------------------------------------------------------------------------
-                | BUTTON
-                |--------------------------------------------------------------------------
-                */
-
-                kodeUnikBtn.textContent =
-                    'Berhasil';
-
-                kodeUnikBtn.disabled = true;
-
-                /*
-                |--------------------------------------------------------------------------
-                | RELOAD
-                |--------------------------------------------------------------------------
-                */
-
-                setTimeout(() => {
-
-                    window.location.reload();
-
-                }, 700);
-
+    try {
+        const response = await fetch(
+            @json(route('penghuni.hubungkan.kode')),
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': @json(csrf_token())
+                },
+                body: JSON.stringify({
+                    kode_undangan: kode
+                })
             }
+        );
 
-            /*
-            |--------------------------------------------------------------------------
-            | GAGAL
-            |--------------------------------------------------------------------------
-            */
-            else {
-                document.getElementById('kodeUnikPesanErrorText').textContent = data.message; // ← tambah ini
-                kodeUnikPesanSukses.classList.add('hidden');
-                kodeUnikPesanError.classList.remove('hidden');
-                kodeUnikPesanError.classList.add('flex');
-                kodeUnikBtn.disabled = false;
-                kodeUnikBtn.textContent = 'Kirim kode unik';
-            }
+        const data = await response.json();
 
-        })
+        if (response.ok && data.success) {
+            berhasil = true;
 
-        .catch((err) => {
+            kodeUnikPesanSukses.classList.remove('hidden');
+            kodeUnikPesanSukses.classList.add('flex');
 
-            console.log(err);
+            kodeUnikInput.classList.add('border-[#4B8A4B]');
+            kodeUnikBtn.textContent = 'Berhasil';
 
-            kodeUnikBtn.disabled = false;
+            setTimeout(() => {
+                window.location.reload();
+            }, 700);
+        } else {
+            tampilkanError(
+                data.message || 'Kode undangan tidak valid.'
+            );
+        }
+    } catch {
+        tampilkanError(
+            'Gagal mengirim kode. Silakan coba kembali.'
+        );
+    } finally {
+        if (!berhasil) {
+            sedangMengirim = false;
+            kodeUnikInput.disabled = false;
+            kodeUnikBtn.textContent = 'Kirim kode unik';
 
-            kodeUnikBtn.textContent =
-                'Kirim kode unik';
-
-        });
+            checkFilled();
+        }
+    }
 }
+
+checkFilled();
 </script>
 @endif
 
