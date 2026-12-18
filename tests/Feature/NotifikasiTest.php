@@ -179,11 +179,17 @@ class NotifikasiTest extends TestCase
     {
         $super = $this->buatUser('super_notif', 'Super Admin', '3507010101010003', 'super admin', '085733553163');
         $this->post(route('register.admin.store'), [
-            'nama' => 'Admin Notifikasi', 'nik' => '3201234567890123',
-            'username' => 'admin_notifikasi', 'no_hp' => '085733553160',
-            'password' => 'Naura123', 'password_confirmation' => 'Naura123',
-            'nama_kost' => 'Kos Notifikasi', 'alamat' => 'Jl. Raya Banyuwangi',
-        ])->assertRedirect(route('login'))->assertSessionHasNoErrors();
+    'nama' => 'Admin Notifikasi',
+    'nik' => '3201234567890123',
+    'username' => 'admin_notifikasi',
+    'no_hp' => '085733553160',
+    'password' => 'Naura123',
+    'password_confirmation' => 'Naura123',
+    'nama_kost' => 'Kos Notifikasi',
+    'alamat' => 'Jl. Raya Banyuwangi',
+    'g-recaptcha-response' => $this->fakeRecaptcha(),
+])->assertRedirect(route('login'))
+  ->assertSessionHasNoErrors();
         $admin = User::where('username', 'admin_notifikasi')->firstOrFail();
         $this->cekNotifikasi($super, AdminKostBaru::class, 'admin_id', $admin->id);
         $this->assertSame(0, $admin->notifications()->where('type', AdminKostBaru::class)->count());

@@ -31,7 +31,8 @@ class RegisterAdminKosTest extends TestCase {
     {
         // ARRANGE: Siapkan data dummy
         Notification::fake();
-        $data = $this->dataAdminValid();
+$data = $this->dataAdminValid();
+$data['g-recaptcha-response'] = $this->fakeRecaptcha();
 
         // ACT: Kirim request registrasi
         $response = $this->post(

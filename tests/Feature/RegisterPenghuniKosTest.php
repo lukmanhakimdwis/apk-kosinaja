@@ -28,7 +28,8 @@ class RegisterPenghuniKosTest extends TestCase
     public function test_tc_026_registrasi_penghuni_valid(): void
     {
         // ARRANGE: Siapkan data dummy valid
-        $data = $this->dataPenghuniValid();
+$data = $this->dataPenghuniValid();
+$data['g-recaptcha-response'] = $this->fakeRecaptcha();
 
         // ACT: Kirim request registrasi penghuni
         $response = $this->post( route('register.penghuni.store'), $data );

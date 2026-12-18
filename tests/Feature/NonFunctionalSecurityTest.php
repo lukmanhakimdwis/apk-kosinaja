@@ -61,14 +61,15 @@ class NonFunctionalSecurityTest extends TestCase
     {
         $password = 'Password123';
 
-        $response = $this->post(route('register.penghuni.store'), [
-            'nama' => 'Penghuni Pengujian',
-            'nik' => '3201234567890123',
-            'username' => 'penghuni_nf201',
-            'no_hp' => '081234567890',
-            'password' => $password,
-            'password_confirmation' => $password,
-        ]);
+$response = $this->post(route('register.penghuni.store'), [
+    'nama' => 'Penghuni Pengujian',
+    'nik' => '3201234567890123',
+    'username' => 'penghuni_nf201',
+    'no_hp' => '081234567890',
+    'password' => $password,
+    'password_confirmation' => $password,
+    'g-recaptcha-response' => $this->fakeRecaptcha(),
+]);
 
         $response->assertRedirect(route('login'));
 
