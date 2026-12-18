@@ -372,32 +372,54 @@ class KamarController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function destroy(
-        Request $r,
-        KamarKost $kamar
-    ) {
-        $this->owned($kamar, $r);
+   public function destroy(
+    Request $r,
+    KamarKost $kamar
+) {
+    $this->owned($kamar, $r);
+
+    $fotoPaths = DB::transaction(function () use ($kamar) {
+        $kamar = KamarKost::query()
+            ->whereKey($kamar->getKey())
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        // Lindungi riwayat hunian dan transaksi.
+        if (
+            $kamar->riwayatHunian()->exists() ||
+            $kamar->tagihans()->exists()
+        ) {
+            return null;
+        }
 
         $fotoPaths = $kamar->foto_kamar ?? [];
 
-        DB::transaction(function () use ($kamar) {
-            $kamar->fasilitas()->detach();
-            $kamar->delete();
-        });
+        $kamar->fasilitas()->detach();
+        $kamar->delete();
 
-        foreach ($fotoPaths as $foto) {
-            if ($foto) {
-                Storage::disk('public')->delete($foto);
-            }
-        }
+        return $fotoPaths;
+    });
 
+    // Tolak penghapusan kamar yang masih memiliki riwayat.
+    if ($fotoPaths === null) {
         return redirect()
             ->route('admin.kamar.index')
-            ->with(
-                'success',
-                'Kamar berhasil dihapus.'
-            );
+            ->withErrors([
+                'kamar' => 'Kamar tidak dapat dihapus karena memiliki riwayat hunian atau tagihan.'
+            ]);
     }
+
+    // Hapus foto hanya jika kamar berhasil dihapus.
+    foreach ($fotoPaths as $foto) {
+        if ($foto) {
+            Storage::disk('public')->delete($foto);
+        }
+    }
+
+    return redirect()
+        ->route('admin.kamar.index')
+        ->with('success', 'Kamar berhasil dihapus.');
+}
 
     /*
     |--------------------------------------------------------------------------
