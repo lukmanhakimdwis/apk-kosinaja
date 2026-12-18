@@ -69,16 +69,40 @@ class GabungKosTest extends TestCase
         $this->assertDatabaseMissing('riwayat_hunians', ['id_user' => $penghuni->id]);
     }
 
-    public function test_tc_196_kode_kosong_ditolak(): void
-    {
-        $this->buatKos();
-        $penghuni = $this->buatUser('penghuni kost');
-        // Controller saat ini menangkap ValidationException sebagai Throwable.
-        $this->actingAs($penghuni)->postJson(route('penghuni.hubungkan.kode'), [
-            'kode_undangan' => '',
-        ])->assertStatus(500)->assertJson(['success' => false]);
-        $this->assertDatabaseMissing('riwayat_hunians', ['id_user' => $penghuni->id]);
+   public function test_tc_196_kode_kosong_ditolak(): void
+{
+    $this->buatKos();
+
+    $penghuni = $this->buatUser('penghuni kost');
+
+    $this->actingAs($penghuni);
+
+    $skenario = [
+        ['kode_undangan' => ''],
+        ['kode_undangan' => '   '],
+        [],
+    ];
+
+    foreach ($skenario as $payload) {
+
+        $this->postJson(
+            route('penghuni.hubungkan.kode'),
+            $payload
+        )
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('kode_undangan')
+            ->assertJsonPath(
+                'errors.kode_undangan.0',
+                'Kode undangan wajib diisi.'
+            );
+
+        $this->assertDatabaseMissing('riwayat_hunians', [
+            'id_user' => $penghuni->id,
+        ]);
     }
+
+    $this->assertDatabaseCount('riwayat_hunians', 0);
+}
 
     public function test_tc_197_penghuni_aktif_tidak_dapat_bergabung_lagi(): void
     {

@@ -59,19 +59,15 @@ $riwayat = RiwayatHunian::with([
 
 public function submitKode(Request $request)
 {
+    // Validasi dilakukan di luar try-catch.
+    $request->validate([
+        'kode_undangan' => 'required|string',
+    ], [
+        'kode_undangan.required' => 'Kode undangan wajib diisi.',
+        'kode_undangan.string' => 'Kode undangan harus berupa teks.',
+    ]);
+
     try {
-
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDASI
-        |--------------------------------------------------------------------------
-        */
-
-        $request->validate([
-
-            'kode_undangan' => 'required|string'
-
-        ]);
 
         /*
         |--------------------------------------------------------------------------
