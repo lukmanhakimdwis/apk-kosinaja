@@ -1,6 +1,18 @@
 @extends('layouts.admin')
 
 @section('content')
+@php
+    $formatRupiah = static function ($nominal): string {
+        $nilai = round((float) $nominal, 2);
+
+        return number_format(
+            $nilai,
+            $nilai == floor($nilai) ? 0 : 2,
+            ',',
+            '.'
+        );
+    };
+@endphp
 
 <div class="p-6 space-y-6">
 
@@ -177,12 +189,7 @@
             </p>
 
             <h2 class="text-2xl font-bold text-[#0F0937] mt-2">
-                Rp {{ number_format(
-                    $totalNominalRiwayat,
-                    0,
-                    ',',
-                    '.'
-                ) }}
+               Rp {{ $formatRupiah($totalNominalRiwayat) }}
             </h2>
 
             <p class="text-xs text-gray-400 mt-1">
@@ -391,13 +398,7 @@
                             <span class="font-semibold
                                              text-[#0F0937]">
 
-                                Rp {{ number_format(
-                                        $p->nominal_pembayaran,
-                                        0,
-                                        ',',
-                                        '.'
-                                    ) }}
-
+                               Rp {{ $formatRupiah($p->nominal_pembayaran) }}
                             </span>
 
                         </td>
