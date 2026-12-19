@@ -8,33 +8,43 @@ $grouped = $tagihanAktif->groupBy(
 fn($i) => $i->tanggal_mulai->format('F Y')
 );
 
-$totalSemuaTagihan = $tagihanAktif->sum(
-fn($i) => $i->hargaKamar?->harga ?? 0
-);
+// QA-01: format nominal sesuai presisi uang tanpa membulatkan saldo pecahan ke Rp0.
+$formatRupiah = static function ($nominal): string {
+    $nilai = round((float) $nominal, 2);
+    $desimal = $nilai == floor($nilai) ? 0 : 2;
 
-$totalSudahDibayar = $tagihanAktif->sum(
-fn($i) => $i->pembayaran
-->where('status_validasi', 'diterima')
-->sum('nominal_pembayaran')
-);
+    return number_format($nilai, $desimal, ',', '.');
+};
 
-$totalSisaTagihan = max(
-0,
-$totalSemuaTagihan - $totalSudahDibayar
-);
+// Persentase hanya boleh mencapai 100% jika sisa tagihan benar-benar nol.
+$hitungProgress = static function ($total, $dibayar, $sisa): float {
+    $total = round((float) $total, 2);
+    $sisa = round((float) $sisa, 2);
+
+    if ($total <= 0) {
+        return 0.0;
+    }
+
+    if ($sisa <= 0) {
+        return 100.0;
+    }
+
+    return min(99.99, max(0, round(((float) $dibayar / $total) * 100, 2)));
+};
+
+$totalSemuaTagihan = round($tagihanAktif->sum(fn($i) => $i->total_tagihan), 2);
+$totalSudahDibayar = round($tagihanAktif->sum(fn($i) => $i->total_dibayar), 2);
+$totalSisaTagihan = round($tagihanAktif->sum(fn($i) => round($i->sisa_tagihan, 2)), 2);
 
 $jumlahBelumLunas = $tagihanAktif->filter(
-fn($i) => $i->status_label !== 'lunas'
+    fn($i) => $i->status_label !== 'lunas'
 )->count();
 
-$progressPembayaran = $totalSemuaTagihan > 0
-? min(
-100,
-round(
-($totalSudahDibayar / $totalSemuaTagihan) * 100
-)
-)
-: 0;
+$progressPembayaran = $hitungProgress(
+    $totalSemuaTagihan,
+    $totalSudahDibayar,
+    $totalSisaTagihan
+);
 
 @endphp
 
@@ -150,12 +160,7 @@ round(
                 <h2 class="text-3xl sm:text-4xl
                            font-bold mt-1">
 
-                    Rp {{ number_format(
-                        $totalSisaTagihan,
-                        0,
-                        ',',
-                        '.'
-                    ) }}
+                    Rp {{ $formatRupiah($totalSisaTagihan) }}
 
                 </h2>
 
@@ -246,12 +251,7 @@ round(
                        text-[#0F0937]
                        mt-2">
 
-                Rp {{ number_format(
-                    $totalSemuaTagihan,
-                    0,
-                    ',',
-                    '.'
-                ) }}
+                Rp {{ $formatRupiah($totalSemuaTagihan) }}
 
             </h3>
 
@@ -277,12 +277,7 @@ round(
                        text-[#315B3B]
                        mt-2">
 
-                Rp {{ number_format(
-                    $totalSudahDibayar,
-                    0,
-                    ',',
-                    '.'
-                ) }}
+                Rp {{ $formatRupiah($totalSudahDibayar) }}
 
             </h3>
 
@@ -404,39 +399,10 @@ round(
 
                     @php
 
-                    $totalDibayar =
-                    $i->pembayaran
-                    ->where(
-                    'status_validasi',
-                    'diterima'
-                    )
-                    ->sum(
-                    'nominal_pembayaran'
-                    );
-
-                    $totalTagihan =
-                    $i->hargaKamar?->harga ?? 0;
-
-                    $sisa =
-                    max(
-                    0,
-                    $totalTagihan
-                    - $totalDibayar
-                    );
-
-                    $progress =
-                    $totalTagihan > 0
-                    ? min(
-                    100,
-                    round(
-                    (
-                    $totalDibayar
-                    /
-                    $totalTagihan
-                    ) * 100
-                    )
-                    )
-                    : 0;
+                    $totalDibayar = round($i->total_dibayar, 2);
+                    $totalTagihan = round($i->total_tagihan, 2);
+                    $sisa = round($i->sisa_tagihan, 2);
+                    $progress = $hitungProgress($totalTagihan, $totalDibayar, $sisa);
 
                     @endphp
 
@@ -593,12 +559,7 @@ round(
                                                        text-[#0F0937]
                                                        mt-0.5">
 
-                                        Rp {{ number_format(
-                                                    $totalTagihan,
-                                                    0,
-                                                    ',',
-                                                    '.'
-                                                ) }}
+                                        Rp {{ $formatRupiah($totalTagihan) }}
 
                                     </p>
 
@@ -682,12 +643,7 @@ round(
                                                                text-[#0F0937]
                                                                mt-1">
 
-                                                Rp {{ number_format(
-                                                            $totalTagihan,
-                                                            0,
-                                                            ',',
-                                                            '.'
-                                                        ) }}
+                                                Rp {{ $formatRupiah($totalTagihan) }}
 
                                             </p>
 
@@ -709,12 +665,7 @@ round(
                                                                text-green-600
                                                                mt-1">
 
-                                                Rp {{ number_format(
-                                                            $totalDibayar,
-                                                            0,
-                                                            ',',
-                                                            '.'
-                                                        ) }}
+                                                Rp {{ $formatRupiah($totalDibayar) }}
 
                                             </p>
 
@@ -738,12 +689,7 @@ round(
                                                                     : 'text-gray-400' }}
                                                                mt-1">
 
-                                                Rp {{ number_format(
-                                                            $sisa,
-                                                            0,
-                                                            ',',
-                                                            '.'
-                                                        ) }}
+                                                Rp {{ $formatRupiah($sisa) }}
 
                                             </p>
 
@@ -1068,14 +1014,10 @@ round(
                     </label>
 
 
-<select name="id_tagihan" id="pilihTagihan" required                               bg-gray-50
-                               border border-gray-200
-                               rounded-2xl
-                               px-4 py-3.5
-                               text-sm
-                               outline-none
-                               focus:border-[#6C8B6B]
-                               focus:ring-2
+                    <select name="id_tagihan" id="pilihTagihan" required
+                        class="w-full bg-gray-50 border border-gray-200 rounded-2xl
+                               px-4 py-3.5 text-sm outline-none
+                               focus:border-[#6C8B6B] focus:ring-2
                                focus:ring-[#6C8B6B]/10">
 
                         <option value="">
@@ -1087,19 +1029,7 @@ round(
 
                         @php
 
-                        $dibayar =
-                        $t->pembayaran
-                        ->where(
-                        'status_validasi',
-                        'diterima'
-                        )
-                        ->sum(
-                        'nominal_pembayaran'
-                        );
-
-                        $sisa =
-                        ($t->hargaKamar?->harga ?? 0)
-                        - $dibayar;
+                        $sisa = round($t->sisa_tagihan, 2);
 
                         @endphp
 
@@ -1117,7 +1047,7 @@ round(
                         )
 
 <option value="{{ $t->id_tagihan }}"
-    data-sisa="{{ number_format($t->sisa_tagihan, 2, '.', '') }}">
+    data-sisa="{{ number_format($sisa, 2, '.', '') }}">
                             {{ $t->tanggal_mulai->format('d M Y') }}
 
                             -
@@ -1125,12 +1055,7 @@ round(
                             {{ $t->tanggal_selesai->format('d M Y') }}
 
                             | Sisa:
-                            Rp {{ number_format(
-                                        $sisa,
-                                        0,
-                                        ',',
-                                        '.'
-                                    ) }}
+                            Rp {{ $formatRupiah($sisa) }}
 
                         </option>
 
@@ -1160,7 +1085,7 @@ round(
 
                     <div class="relative">
 
-                        <span class="absolute
+                        <span class="absolute pointer-events-none
                                    left-4
                                    top-1/2
                                    -translate-y-1/2
@@ -1173,17 +1098,13 @@ round(
                         </span>
 
 
-<input type="number" name="nominal_pembayaran"
-    id="nominalPembayaran" required min="1000" step="0.01"                                   bg-gray-50
-                                   border border-gray-200
-                                   rounded-2xl
-                                   pl-12 pr-4
-                                   py-3.5
-                                   text-sm
-                                   outline-none
-                                   focus:border-[#6C8B6B]
-                                   focus:ring-2
-                                   focus:ring-[#6C8B6B]/10" placeholder="Masukkan nominal">
+                        <input type="number" name="nominal_pembayaran"
+                            id="nominalPembayaran" required min="1000" step="0.01"
+                            class="w-full min-w-0 bg-gray-50 border border-gray-200 rounded-2xl
+                                   pl-12 pr-4 py-3.5 text-sm outline-none
+                                   focus:border-[#6C8B6B] focus:ring-2
+                                   focus:ring-[#6C8B6B]/10"
+                            placeholder="Masukkan nominal">
 
                     </div>
 
@@ -1430,7 +1351,7 @@ function aturBatasNominal() {
         nominalPembayaran.max = sisa;
 
         if (sisa < 1000) {
-            nominalPembayaran.value = sisa;
+            nominalPembayaran.value = Number.isInteger(sisa) ? String(sisa) : sisa.toFixed(2);
         } else {
             nominalPembayaran.value = '';
         }

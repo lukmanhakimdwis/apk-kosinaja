@@ -3,6 +3,16 @@
 @section('content')
 
 @php
+$formatRupiah = static function ($nominal): string {
+    $nilai = round((float) $nominal, 2);
+
+    return number_format(
+        $nilai,
+        $nilai == floor($nilai) ? 0 : 2,
+        ',',
+        '.'
+    );
+};
 
 $totalTransaksi = $items->count();
 
@@ -205,12 +215,7 @@ $totalNominal = $items->sum('nominal_pembayaran');
                        text-[#0F0937]
                        mt-2">
 
-                Rp {{ number_format(
-                    $totalNominal,
-                    0,
-                    ',',
-                    '.'
-                ) }}
+                Rp {{ $formatRupiah($totalNominal) }}
 
             </h2>
 
@@ -520,12 +525,7 @@ $totalNominal = $items->sum('nominal_pembayaran');
                                                font-bold
                                                text-[#0F0937]">
 
-                                Rp {{ number_format(
-                                            $i->nominal_pembayaran,
-                                            0,
-                                            ',',
-                                            '.'
-                                        ) }}
+                                Rp {{ $formatRupiah($i->nominal_pembayaran) }}
 
                             </p>
 

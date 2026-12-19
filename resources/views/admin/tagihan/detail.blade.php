@@ -2,6 +2,19 @@
 
 @section('content')
 
+@php
+    $formatRupiah = static function ($nominal): string {
+        $nilai = round((float) $nominal, 2);
+
+        return number_format(
+            $nilai,
+            $nilai == floor($nilai) ? 0 : 2,
+            ',',
+            '.'
+        );
+    };
+@endphp
+
 <div class="p-6 space-y-6">
 
     {{-- =========================================================
@@ -281,19 +294,19 @@
                         </div>
 
                         <p class="text-lg font-bold text-[#0F0937]">
-                            Rp {{ number_format($i->hargaKamar?->harga ?? 0, 0, ',', '.') }}
+                            Rp {{ $formatRupiah($i->hargaKamar?->harga ?? 0) }}
                         </p>
 
                         <p class="text-xs text-gray-500 mt-2">
                             Dibayar:
                             <span class="font-semibold text-gray-700">
-                                Rp {{ number_format($totalBayar, 0, ',', '.') }}
+                                Rp {{ $formatRupiah($totalBayar) }}
                             </span>
                         </p>
 
                         <p class="text-xs font-semibold text-red-500 mt-1">
                             Sisa:
-                            Rp {{ number_format($sisa, 0, ',', '.') }}
+                            Rp {{ 	$formatRupiah($sisa) }}
                         </p>
 
                     </div>
@@ -424,7 +437,7 @@
                             <div>
 
                                 <p class="text-sm font-bold text-[#0F0937]">
-                                    Rp {{ number_format($p->nominal_pembayaran, 0, ',', '.') }}
+                                    Rp {{ $formatRupiah($p->nominal_pembayaran)}}
                                 </p>
 
                                 <div class="flex items-center gap-1.5 mt-1 text-xs text-gray-400">

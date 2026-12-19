@@ -21,6 +21,18 @@
     </style>
 </head>
 <body>
+    @php
+    $formatRupiah = static function ($nominal): string {
+        $nilai = round((float) $nominal, 2);
+
+        return number_format(
+            $nilai,
+            $nilai == floor($nilai) ? 0 : 2,
+            ',',
+            '.'
+        );
+    };
+@endphp
 <div class="header">
     <h1>Laporan Pembayaran Kost</h1>
     <p>Periode: {{ \Carbon\Carbon::createFromFormat('Y-m',
@@ -36,7 +48,7 @@
     </div>
     <div class="summary-box">
         <div class="label">Total Nominal</div>
-        <div class="value">Rp {{ number_format($totalNominal, 0, ',', '.') }}</div>
+        <div class="value"> Rp {{ $formatRupiah($totalNominal) }}</div>
     </div>
 </div>
 
@@ -58,7 +70,7 @@
             <td>{{ $p->tagihan->user?->nama }}</td>
             <td>{{ $p->tagihan->kamar?->nomor_kamar }}</td>
             <td>{{ $p->tagihan->tanggal_mulai?->format('d M Y') }} s/d {{ $p->tagihan->tanggal_selesai?->format('d M Y') }}</td>
-            <td>Rp {{ number_format($p->nominal_pembayaran, 0, ',', '.') }}</td>
+            <td>Rp {{ $formatRupiah($p->nominal_pembayaran) }}</td>
             <td>{{ $p->tanggal_bayar?->format('d M Y, H:i') }}</td>
         </tr>
         @empty
