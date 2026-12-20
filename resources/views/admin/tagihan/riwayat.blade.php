@@ -107,7 +107,7 @@
                     Bulan & Tahun
                 </label>
 
-                <input id="bulan" name="bulan" type="text" value="{{ $bulanTahun ?? now()->format('Y-m') }}" class="w-full bg-[#F8FAF8]
+                <input id="bulan" name="bulan" type="text" value="{{ $bulanTahun ?? now('Asia/Jakarta')->format('Y-m') }}" class="w-full bg-[#F8FAF8]
                            border border-gray-200
                            rounded-2xl px-4 py-3.5
                            text-sm text-gray-700
@@ -136,7 +136,7 @@
             {{-- EXPORT PDF --}}
             <a href="{{ route(
                     'admin.tagihan.export-pdf',
-                    ['bulan' => $bulanTahun ?? now()->format('Y-m')]
+                    ['bulan' => $bulanTahun ?? now('Asia/Jakarta')->format('Y-m')]
                 ) }}" class="bg-[#C94A4A]
                        hover:bg-[#B63D3D]
                        text-white
@@ -412,13 +412,13 @@
                             <p class="text-sm font-medium
                                               text-gray-700">
 
-                                {{ $p->tanggal_bayar->format('d M Y') }}
+                                {{ $p->tanggal_bayar->copy()->setTimezone('Asia/Jakarta')->format('d M Y') }}
 
                             </p>
 
                             <p class="text-xs text-gray-400 mt-1">
 
-                                {{ $p->tanggal_bayar->format('H:i') }}
+                                {{ $p->tanggal_bayar->copy()->setTimezone('Asia/Jakarta')->format('H:i \W\I\B') }}
 
                             </p>
 

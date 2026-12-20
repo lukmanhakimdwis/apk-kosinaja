@@ -36,9 +36,9 @@
 <div class="header">
     <h1>Laporan Pembayaran Kost</h1>
     <p>Periode: {{ \Carbon\Carbon::createFromFormat('Y-m',
-    (strlen($bulanInput) <= 2 ? now()->year.'-'.$bulanInput : $bulanInput)
+    (strlen($bulanInput) <= 2 ? now('Asia/Jakarta')->year.'-'.$bulanInput : $bulanInput)
 )->translatedFormat('F Y') }}</p>
-    <p>Dicetak: {{ now()->translatedFormat('d F Y, H:i') }}</p>
+    <p>Dicetak: {{ now('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</p>
 </div>
 
 <div class="summary">
@@ -71,7 +71,7 @@
             <td>{{ $p->tagihan->kamar?->nomor_kamar }}</td>
             <td>{{ $p->tagihan->tanggal_mulai?->format('d M Y') }} s/d {{ $p->tagihan->tanggal_selesai?->format('d M Y') }}</td>
             <td>Rp {{ $formatRupiah($p->nominal_pembayaran) }}</td>
-            <td>{{ $p->tanggal_bayar?->format('d M Y, H:i') }}</td>
+            <td>{{ $p->tanggal_bayar?->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i \W\I\B') ?? '-' }}</td>
         </tr>
         @empty
         <tr>

@@ -455,6 +455,11 @@ $totalNominal = $items->sum('nominal_pembayaran');
 
                 @foreach($items as $i)
 
+                @php
+                    // QA-05: konversi hanya untuk tampilan, tanpa mengubah timestamp asli.
+                    $tanggalBayarWib = $i->tanggal_bayar?->copy()->setTimezone('Asia/Jakarta');
+                @endphp
+
                 <div class="group
                                    px-6 py-5
                                    hover:bg-[#FAFCFA]
@@ -473,7 +478,7 @@ $totalNominal = $items->sum('nominal_pembayaran');
                                                text-[#0F0937]
                                                text-sm">
 
-                                {{ $i->tanggal_bayar?->format('d M Y') }}
+                                {{ $tanggalBayarWib?->format('d M Y') ?? '-' }}
 
                             </p>
 
@@ -482,7 +487,7 @@ $totalNominal = $items->sum('nominal_pembayaran');
                                                text-gray-400
                                                mt-1">
 
-                                {{ $i->tanggal_bayar?->format('H:i') ?? '-' }}
+                                {{ $tanggalBayarWib?->format('H:i') ?? '-' }}
 
                                 WIB
 
@@ -665,12 +670,7 @@ $totalNominal = $items->sum('nominal_pembayaran');
                                 <p class="font-bold
                                                    text-[#0F0937]">
 
-                                    Rp {{ number_format(
-                                                $i->nominal_pembayaran,
-                                                0,
-                                                ',',
-                                                '.'
-                                            ) }}
+                                    Rp {{ $formatRupiah($i->nominal_pembayaran) }}
 
                                 </p>
 
@@ -679,7 +679,7 @@ $totalNominal = $items->sum('nominal_pembayaran');
                                                    text-gray-400
                                                    mt-1">
 
-                                    {{ $i->tanggal_bayar?->format('d M Y, H:i') }}
+                                    {{ $tanggalBayarWib?->format('d M Y, H:i') ?? '-' }}
 
                                     WIB
 

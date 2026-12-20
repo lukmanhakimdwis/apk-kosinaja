@@ -298,14 +298,20 @@ if ($admin) {
     {
         $kostId = $r->user()->kost->id;
 
-        $bulanTahun = $r->get('bulan', now()->format('Y-m'));
+        $bulanTahun = $r->get('bulan', now('Asia/Jakarta')->format('Y-m'));
 
         if (str_contains($bulanTahun, '-')) {
             [$tahun, $bulan] = explode('-', $bulanTahun);
         } else {
             $bulan = $bulanTahun;
-            $tahun = now()->year;
+            $tahun = now('Asia/Jakarta')->year;
         }
+
+        // Filter bulan menurut kalender WIB, tetapi bandingkan timestamp UTC.
+        abort_unless(checkdate((int) $bulan, 1, (int) $tahun), 422, 'Periode pembayaran tidak valid.');
+        $awalBulanWib = \Carbon\CarbonImmutable::create((int) $tahun, (int) $bulan, 1, 0, 0, 0, 'Asia/Jakarta');
+        $awalBulanUtc = $awalBulanWib->setTimezone('UTC');
+        $akhirBulanUtc = $awalBulanWib->addMonth()->setTimezone('UTC');
 
         $riwayat = Pembayaran::with([
                 'tagihan.user',
@@ -314,8 +320,8 @@ if ($admin) {
             ->whereHas('tagihan.kamar', function ($query) use ($kostId) {
                 $query->where('id_kost', $kostId);
             })
-            ->whereMonth('tanggal_bayar', $bulan)
-            ->whereYear('tanggal_bayar', $tahun)
+            ->where('tanggal_bayar', '>=', $awalBulanUtc)
+            ->where('tanggal_bayar', '<', $akhirBulanUtc)
             ->where('status_validasi', 'diterima')
             ->latest('tanggal_bayar')
             ->get();
@@ -511,16 +517,22 @@ $tagihan->user?->notify(
 
     public function exportPdf(Request $r)
     {
-        $bulanInput = $r->get('bulan', now()->format('Y-m'));
+        $bulanInput = $r->get('bulan', now('Asia/Jakarta')->format('Y-m'));
 
         if (str_contains($bulanInput, '-')) {
             [$tahun, $bulan] = explode('-', $bulanInput);
         } else {
             $bulan = $bulanInput;
-            $tahun = now()->year;
+            $tahun = now('Asia/Jakarta')->year;
         }
 
         $kostId = $r->user()->kost->id;
+
+        // Filter bulan menurut kalender WIB, tetapi bandingkan timestamp UTC.
+        abort_unless(checkdate((int) $bulan, 1, (int) $tahun), 422, 'Periode pembayaran tidak valid.');
+        $awalBulanWib = \Carbon\CarbonImmutable::create((int) $tahun, (int) $bulan, 1, 0, 0, 0, 'Asia/Jakarta');
+        $awalBulanUtc = $awalBulanWib->setTimezone('UTC');
+        $akhirBulanUtc = $awalBulanWib->addMonth()->setTimezone('UTC');
 
         $pembayaran = Pembayaran::with([
                 'tagihan.user',
@@ -529,8 +541,8 @@ $tagihan->user?->notify(
             ->whereHas('tagihan.kamar', function ($query) use ($kostId) {
                 $query->where('id_kost', $kostId);
             })
-            ->whereMonth('tanggal_bayar', $bulan)
-            ->whereYear('tanggal_bayar', $tahun)
+            ->where('tanggal_bayar', '>=', $awalBulanUtc)
+            ->where('tanggal_bayar', '<', $akhirBulanUtc)
             ->where('status_validasi', 'diterima')
             ->latest('tanggal_bayar')
             ->get();

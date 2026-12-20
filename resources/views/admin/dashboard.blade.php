@@ -2,6 +2,16 @@
 
 @section('content')
 
+@php
+    // QA-03: gunakan presisi rupiah yang sama dengan detail pembayaran.
+    $formatRupiahDashboard = static function ($nominal): string {
+        $nilai = round((float) ($nominal ?? 0), 2);
+        $desimal = $nilai == floor($nilai) ? 0 : 2;
+
+        return number_format($nilai, $desimal, ',', '.');
+    };
+@endphp
+
 {{-- ========================================================= --}}
 {{-- HEADER --}}
 {{-- ========================================================= --}}
@@ -143,7 +153,7 @@
                     Kamar {{ $item->tagihan?->kamar?->nomor_kamar }}
                 </p>
                 <p class="text-xs text-gray-400 mt-1">
-                    {{ $item->tanggal_bayar?->format('d M Y') ?? '-' }}
+                    {{ $item->tanggal_bayar?->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i \W\I\B') ?? '-' }}
                 </p>
             </div>
 
@@ -151,7 +161,7 @@
             <div class="flex items-center justify-between gap-3 sm:block sm:text-right shrink-0">
 
                 <h3 class="font-bold text-sm sm:text-base text-[#0F0937] whitespace-nowrap">
-                    Rp {{ number_format($item->nominal_pembayaran ?? 0, 0, ',', '.') }}
+                    Rp {{ $formatRupiahDashboard($item->nominal_pembayaran ?? 0) }}
                 </h3>
 
                 @if($item->status_validasi === 'menunggu')
