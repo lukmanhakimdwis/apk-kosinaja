@@ -268,8 +268,9 @@
                     <div class="flex items-center justify-between py-4 border-b border-[#F0F4F0]">
                         <span class="text-[14px] text-gray-500">Tanggal Pendaftaran</span>
                         <span class="text-[14px] font-semibold text-[#1B2B1D]">
-                            {{ \Carbon\Carbon::parse($user->created_at)->translatedFormat('d M Y, H:i') }} WIB
-                        </span>
+{{ $user->created_at->copy()
+    ->setTimezone('Asia/Jakarta')
+    ->translatedFormat('d M Y, H:i') }} WIB                        </span>
                     </div>
 
                     <div class="flex items-center justify-between py-4">
@@ -335,8 +336,9 @@
                     <div class="flex items-center justify-between py-4 border-b border-[#F0F4F0]">
                         <span class="text-[14px] text-gray-500">Tanggal Pendaftaran</span>
                         <span class="text-[14px] font-semibold text-[#1B2B1D]">
-                            {{ \Carbon\Carbon::parse($user->created_at)->translatedFormat('d M Y, H:i') }} WIB
-                        </span>
+{{ $user->created_at->copy()
+    ->setTimezone('Asia/Jakarta')
+    ->translatedFormat('d M Y, H:i') }} WIB                        </span>
                     </div>
 
                     <div class="flex items-center justify-between py-4">
@@ -402,8 +404,9 @@
                     <div class="flex items-center justify-between py-4 border-b border-[#F0F4F0]">
                         <span class="text-[14px] text-gray-500">Tanggal Pendaftaran</span>
                         <span class="text-[14px] font-semibold text-[#1B2B1D]">
-                            {{ \Carbon\Carbon::parse($user->created_at)->translatedFormat('d M Y, H:i') }} WIB
-                        </span>
+{{ $user->created_at->copy()
+    ->setTimezone('Asia/Jakarta')
+    ->translatedFormat('d M Y, H:i') }} WIB                        </span>
                     </div>
 
                     <div class="flex items-center justify-between py-4">
